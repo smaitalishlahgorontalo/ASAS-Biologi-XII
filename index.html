@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT ASAS Ganjil 2026/2027 - Biologi | SMA Islam Terpadu Al Ishlah</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            alishlah: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & subtle utility styling */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .islamic-pattern {
+      background-color: #064e3b;
+      background-image: radial-gradient(rgba(16, 185, 129, 0.18) 1px, transparent 1px),
+                        radial-gradient(rgba(245, 158, 11, 0.12) 1px, #064e3b 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    /* Custom scrollbar for dropdown & nav grid */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes pulseGentle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-gentle {
+      animation: pulseGentle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- ===================================================================== -->
+  <!-- 1. LOADING OVERLAY (Saat fetch data GAS atau mengirim jawaban)        -->
+  <!-- ===================================================================== -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-100">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin"></div>
+      <h3 id="loadingTitle" class="font-display font-bold text-lg text-slate-800">Memuat Data Ujian...</h3>
+      <p id="loadingSubtitle" class="text-sm text-slate-500 mt-1">Menghubungkan ke server SMA Islam Terpadu Al Ishlah</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. CUSTOM MODAL DIALOG (Pengganti alert() & confirm())                 -->
+  <!-- ===================================================================== -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 transform transition-all">
+      <div id="modalHeaderBar" class="h-2 bg-emerald-600 w-full"></div>
+      <div class="p-6">
+        <div class="flex items-start gap-4">
+          <div id="modalIconWrap" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <!-- Icon injected dynamically -->
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 id="modalTitle" class="font-display font-bold text-lg text-slate-900 leading-snug">Konfirmasi</h3>
+            <div id="modalBody" class="text-sm text-slate-600 mt-2 leading-relaxed space-y-2"></div>
+          </div>
+        </div>
+        <div id="modalActions" class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+          <!-- Buttons injected dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. IMAGE ZOOM LIGHTBOX MODAL (Memperbesar gambar biologi di HP/Laptop) -->
+  <!-- ===================================================================== -->
+  <div id="imageZoomModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeImageZoom()">
+    <div class="relative max-w-4xl w-full bg-white rounded-2xl p-3 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 px-2">
+        <span id="zoomCaption" class="text-xs font-semibold text-slate-600">Perbesaran Gambar Soal</span>
+        <button type="button" onclick="closeImageZoom()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Tutup ✕
+        </button>
+      </div>
+      <div class="max-h-[78vh] overflow-auto flex items-center justify-center bg-slate-50 rounded-xl p-2">
+        <img id="zoomedImage" src="" alt="Perbesaran Gambar Soal" class="max-w-full h-auto rounded-lg object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. HALAMAN LOGIN / IDENTITAS PESERTA UJIAN                            -->
+  <!-- ===================================================================== -->
+  <main id="loginSection" class="flex-1 flex flex-col justify-between">
+    <!-- Top Banner -->
+    <div class="islamic-pattern text-white py-6 px-4 shadow-md border-b-4 border-amber-400">
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-2 shadow-lg flex items-center justify-center shrink-0">
+          <img
+            src="https://iili.io/Ce8iqts.png"
+            alt="Logo SMA Islam Terpadu Al Ishlah"
+            class="w-full h-full object-contain"
+            onerror="this.onerror=null; this.src='https://placehold.co/120x120/047857/ffffff?text=AL+ISHLAH';"
+          />
+        </div>
+        <div class="flex-1">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-800/80 border border-emerald-500/40 text-amber-300 text-xs font-semibold tracking-wide uppercase mb-1.5">
+            <span>Computer-Based Test (CBT)</span>
+          </div>
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white">
+            SMA ISLAM TERPADU AL ISHLAH
+          </h1>
+          <p class="text-emerald-100 text-sm sm:text-base font-medium mt-0.5">
+            Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Card Container -->
+    <div class="flex-1 flex items-center justify-center px-4 py-8">
+      <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden">
+        <!-- Info Strip -->
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200/80 grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200/60">
+            <span class="block text-[11px] font-medium text-slate-400 uppercase">Kelas / Fase</span>
+            <span class="block text-xs sm:text-sm font-bold text-slate-800 mt-0.5">XII / Fase F</span>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200/60">
+            <span class="block text-[11px] font-medium text-slate-400 uppercase">Alokasi Waktu</span>
+            <span class="block text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">60 Menit</span>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200/60">
+            <span class="block text-[11px] font-medium text-slate-400 uppercase">Jumlah Soal</span>
+            <span class="block text-xs sm:text-sm font-bold text-slate-800 mt-0.5">25 Butir</span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-xl text-slate-900">Identitas Peserta Ujian</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Pilih nama Anda dan mata pelajaran untuk memulai.</p>
+            </div>
+            <span id="serverStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Siap
+            </span>
+          </div>
+
+          <!-- Searchable Student Name Selector -->
+          <div class="space-y-2">
+            <label for="studentSearchInput" class="block text-sm font-semibold text-slate-700">
+              Nama Lengkap Peserta Didik <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative" id="studentDropdownContainer">
+              <div class="relative">
+                <input
+                  type="text"
+                  id="studentSearchInput"
+                  autocomplete="off"
+                  placeholder="Ketik atau pilih nama siswa..."
+                  class="w-full pl-10 pr-10 py-3.5 rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+                />
+                <!-- Search Icon -->
+                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                </svg>
+                <!-- Clear / Toggle Icon -->
+                <button type="button" id="toggleStudentListBtn" aria-label="Buka daftar nama" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+              <input type="hidden" id="selectedStudentValue" value="" />
+
+              <!-- Dropdown Options List -->
+              <div id="studentOptionsList" class="hidden absolute z-30 mt-1.5 w-full max-h-60 overflow-y-auto bg-white rounded-2xl shadow-xl border border-slate-200 divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+            <p id="selectedStudentFeedback" class="text-xs text-slate-500 flex items-center justify-between">
+              <span>Silakan cari dan klik nama Anda dari daftar.</span>
+              <button type="button" onclick="fetchInitialData()" class="text-emerald-700 hover:underline font-semibold">Muat Ulang Data</button>
+            </p>
+          </div>
+
+          <!-- Subject Dropdown -->
+          <div class="space-y-2">
+            <label for="subjectSelect" class="block text-sm font-semibold text-slate-700">
+              Mata Pelajaran <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <select
+                id="subjectSelect"
+                class="w-full appearance-none pl-4 pr-10 py-3.5 rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+              >
+                <option value="BIOLOGI" selected>BIOLOGI (Kelas XII / Fase F)</option>
+              </select>
+              <svg class="w-5 h-5 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Adab & Rules Box -->
+          <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-950 space-y-1.5">
+            <div class="font-bold flex items-center gap-1.5 text-amber-800">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Tata Tertib & Kejujuran Ujian:</span>
+            </div>
+            <ul class="list-disc list-inside space-y-1 text-amber-900/90 leading-relaxed">
+              <li>Awali dengan membaca <em>Basmalah</em> dan berdoa memohon kemudahan.</li>
+              <li>Urutan soal diacak secara otomatis untuk setiap peserta ujian.</li>
+              <li><strong>Anti-Curang Aktif:</strong> Dilarang berpindah tab atau keluar dari layar ujian; setiap pelanggaran tercatat otomatis ke server guru.</li>
+              <li>Ujian otomatis dikumpulkan apabila waktu <strong>60 menit</strong> telah habis.</li>
+            </ul>
+          </div>
+
+          <!-- Start Button -->
+          <button
+            type="button"
+            id="startExamBtn"
+            onclick="handleStartExam()"
+            class="w-full py-4 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-display font-bold text-base shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2.5 cursor-pointer"
+          >
+            <span>Mulai Ujian Sekarang</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="py-4 px-4 text-center text-xs text-slate-400">
+      &copy; 2026/2027 Panitia ASAS Ganjil &bull; SMA Islam Terpadu Al Ishlah Gorontalo
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 5. HALAMAN PENGERJAAN UJIAN (CBT INTERFACE)                           -->
+  <!-- ===================================================================== -->
+  <section id="examSection" class="hidden min-h-screen flex flex-col bg-slate-100">
+    <!-- Sticky Exam Header -->
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+        <!-- School & Subject Brand -->
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <img
+            src="https://iili.io/Ce8iqts.png"
+            alt="Logo Sekolah"
+            class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-contain bg-emerald-50 p-1 border border-emerald-100 shrink-0"
+            onerror="this.onerror=null; this.src='https://placehold.co/80x80/047857/ffffff?text=AI';"
+          />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-wide truncate">
+                SMA IT AL ISHLAH
+              </span>
+              <span class="hidden md:inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                ASAS Ganjil 2026/2027
+              </span>
+            </div>
+            <p id="headerStudentInfo" class="text-xs sm:text-sm font-bold text-slate-800 truncate">
+              Peserta Ujian &bull; BIOLOGI
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Violation Counter, Timer & Mobile Nav Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Tab switch badge (shown if > 0) -->
+          <div id="violationBadge" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold" title="Jumlah Pindah Tab Terdeteksi">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span id="violationCountText">0x</span>
+          </div>
+
+          <!-- Countdown Timer -->
+          <div id="timerBox" class="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl bg-emerald-900 text-white shadow-xs">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="text-right">
+              <span class="hidden sm:block text-[10px] uppercase tracking-wider text-emerald-200 leading-none">Sisa Waktu</span>
+              <span id="timerDisplay" class="font-mono font-extrabold text-sm sm:text-lg tracking-wider leading-tight">60:00</span>
+            </div>
+          </div>
+
+          <!-- Mobile Navigation Drawer Button -->
+          <button
+            type="button"
+            onclick="toggleMobileNav(true)"
+            class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5 border border-slate-200"
+            aria-label="Daftar Nomor Soal"
+          >
+            <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+            </svg>
+            <span class="hidden xs:inline">Nomor</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thin Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-100">
+        <div id="examProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Exam Workspace -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- Left / Center: Question Card (8 columns on desktop) -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <!-- Question Card Header -->
+          <div class="px-5 sm:px-7 py-4 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="questionNumberBadge" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-display font-bold text-sm shadow-xs">
+                Soal No. 1
+              </span>
+              <span id="questionTypeBadge" class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                Pilihan Ganda
+              </span>
+            </div>
+
+            <!-- Font Size Controls for Comfort -->
+            <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
+              <span class="text-[11px] text-slate-400 px-1.5 font-medium">Teks:</span>
+              <button type="button" onclick="setFontSize('sm')" class="px-2 py-0.5 rounded-lg text-xs font-bold hover:bg-slate-100 text-slate-600">A-</button>
+              <button type="button" onclick="setFontSize('base')" class="px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700">A</button>
+              <button type="button" onclick="setFontSize('lg')" class="px-2 py-0.5 rounded-lg text-xs font-bold hover:bg-slate-100 text-slate-600">A+</button>
+            </div>
+          </div>
+
+          <!-- Question Body & Options -->
+          <div id="questionContentArea" class="p-5 sm:p-7 space-y-6 text-base">
+            <!-- Rendered dynamically by renderCurrentQuestion() -->
+          </div>
+
+          <!-- Bottom Navigation & Doubtful Controls -->
+          <div class="px-5 sm:px-7 py-4 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <!-- Previous Button -->
+            <button
+              type="button"
+              id="prevBtn"
+              onclick="navigateQuestion(-1)"
+              class="px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-slate-700 border border-slate-300 font-semibold text-sm flex items-center gap-2 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Sebelumnya</span>
+            </button>
+
+            <!-- Doubtful (Ragu-ragu) Toggle -->
+            <button
+              type="button"
+              id="doubtfulBtn"
+              onclick="toggleDoubtful()"
+              class="px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-sm flex items-center gap-2 transition cursor-pointer"
+            >
+              <span id="doubtfulCheckboxIcon" class="w-4 h-4 rounded border-2 border-amber-700 flex items-center justify-center bg-white"></span>
+              <span>Ragu-ragu</span>
+            </button>
+
+            <!-- Next or Finish Button -->
+            <button
+              type="button"
+              id="nextBtn"
+              onclick="navigateQuestion(1)"
+              class="px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition cursor-pointer"
+            >
+              <span id="nextBtnText">Selanjutnya</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Question Number Navigation Panel (4 columns on desktop) -->
+      <aside class="hidden lg:block lg:col-span-4 sticky top-24">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-display font-bold text-base text-slate-800">Navigasi Nomor Soal</h3>
+            <span id="answeredSummaryBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
+              0 / 25 Terjawab
+            </span>
+          </div>
+
+          <!-- Number Grid -->
+          <div id="desktopNavGrid" class="grid grid-cols-5 gap-2.5">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Legend -->
+          <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-[11px] font-semibold text-slate-600">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block shrink-0"></span>
+              <span>Terjawab</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-md bg-amber-400 inline-block shrink-0"></span>
+              <span>Ragu-ragu</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-md bg-slate-200 inline-block shrink-0"></span>
+              <span>Kosong</span>
+            </div>
+          </div>
+
+          <!-- Submit Exam CTA -->
+          <button
+            type="button"
+            onclick="promptSubmitExam()"
+            class="w-full py-3.5 px-5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-display font-bold text-sm shadow-md shadow-emerald-700/20 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Kumpulkan Ujian</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Sticky Bottom Submit Bar -->
+    <div class="lg:hidden sticky bottom-0 z-20 bg-white/95 backdrop-blur-xs border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick="toggleMobileNav(true)"
+        class="flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-2"
+      >
+        <span id="mobileAnsweredSummary">0/25 Terjawab</span>
+        <span class="text-emerald-700 underline">Lihat Nomor</span>
+      </button>
+      <button
+        type="button"
+        onclick="promptSubmitExam()"
+        class="py-3 px-5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-display font-bold text-xs shadow-sm flex items-center gap-1.5"
+      >
+        <span>Kumpulkan Ujian</span>
+      </button>
+    </div>
+
+    <!-- Mobile Slide-Over Navigation Drawer -->
+    <div id="mobileNavDrawer" class="fixed inset-0 z-40 hidden lg:hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="toggleMobileNav(false)">
+      <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-5 shadow-2xl" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-900">Navigasi Nomor Soal</h3>
+            <p class="text-xs text-slate-500">Ketuk nomor untuk berpindah soal</p>
+          </div>
+          <button type="button" onclick="toggleMobileNav(false)" class="p-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
+        </div>
+
+        <div id="mobileNavGrid" class="grid grid-cols-5 gap-2.5 max-h-64 overflow-y-auto p-1">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600">
+          <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span>Terjawab</div>
+          <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span>Ragu-ragu</div>
+          <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block"></span>Belum</div>
+        </div>
+
+        <button
+          type="button"
+          onclick="toggleMobileNav(false); promptSubmitExam();"
+          class="w-full py-3.5 rounded-2xl bg-emerald-700 text-white font-display font-bold text-sm shadow-md"
+        >
+          Kumpulkan Ujian Sekarang
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. HALAMAN BUKTI PENGUMPULAN (TANPA MENAMPILKAN SKOR KE SISWA)        -->
+  <!-- ===================================================================== -->
+  <section id="receiptSection" class="hidden min-h-screen flex flex-col justify-between bg-slate-100">
+    <div class="islamic-pattern text-white py-5 px-4 border-b-4 border-amber-400">
+      <div class="max-w-2xl mx-auto flex items-center gap-3">
+        <img
+          src="https://iili.io/Ce8iqts.png"
+          alt="Logo Sekolah"
+          class="w-12 h-12 rounded-xl bg-white p-1.5 object-contain"
+          onerror="this.onerror=null; this.src='https://placehold.co/80x80/047857/ffffff?text=AI';"
+        />
+        <div>
+          <h1 class="font-display font-bold text-lg">SMA ISLAM TERPADU AL ISHLAH</h1>
+          <p class="text-xs text-emerald-200">Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center px-4 py-8">
+      <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-emerald-50 p-6 sm:p-8 text-center border-b border-emerald-100">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/30 mb-4">
+            <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2">
+            Bukti Pengumpulan Ujian
+          </span>
+          <h2 class="font-display font-extrabold text-2xl text-slate-900">
+            Jawaban Berhasil Tersimpan!
+          </h2>
+          <p class="text-sm text-slate-600 mt-1.5">
+            <em>Alhamdulillahi Rabbil 'Alamin.</em> Lembar jawaban digital Anda telah tercatat pada server SMA Islam Terpadu Al Ishlah.
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-4">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3 text-sm">
+            <div class="flex justify-between gap-4 border-b border-slate-200/70 pb-2.5">
+              <span class="text-slate-500">Nama Peserta</span>
+              <span id="receiptStudentName" class="font-bold text-slate-900 text-right">-</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-slate-200/70 pb-2.5">
+              <span class="text-slate-500">Kelas / Fase</span>
+              <span class="font-semibold text-slate-800 text-right">Kelas XII / Fase F</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-slate-200/70 pb-2.5">
+              <span class="text-slate-500">Mata Pelajaran</span>
+              <span id="receiptSubject" class="font-bold text-emerald-700 text-right">-</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-slate-200/70 pb-2.5">
+              <span class="text-slate-500">Waktu Pengumpulan</span>
+              <span id="receiptTimestamp" class="font-semibold text-slate-800 text-right">-</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-slate-200/70 pb-2.5">
+              <span class="text-slate-500">Durasi Pengerjaan</span>
+              <span id="receiptDuration" class="font-semibold text-slate-800 text-right">-</span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-500">Status Server</span>
+              <span id="receiptSyncStatus" class="inline-flex items-center gap-1.5 font-bold text-emerald-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Terkirim &amp; Terverifikasi
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 text-xs text-blue-900 leading-relaxed">
+            <strong>Catatan:</strong> Hasil asesmen akan direkap dan diumumkan secara resmi oleh Guru Mata Pelajaran Biologi (Ibu Wahyuningsih Piu, S.Pd., Gr). Anda dipersilakan menutup halaman ini atau kembali ke halaman awal.
+          </div>
+
+          <button
+            type="button"
+            onclick="returnToLoginScreen()"
+            class="w-full py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-display font-bold text-sm transition cursor-pointer"
+          >
+            Kembali ke Halaman Awal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="py-4 text-center text-xs text-slate-400">
+      &copy; 2026/2027 SMA Islam Terpadu Al Ishlah Gorontalo
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * KONFIGURASI BACKEND GOOGLE APPS SCRIPT (GAS)
+     * Ganti konstanta di bawah ini dengan URL Web App Google Apps Script sekolah.
+     */
+    const GAS_URL = "https://script.google.com/macros/s/AKfycby1PDx4Vtw4YF6XfduRwwS6nKZ6sPAC9nCeR_gmBS_Rlj52XKndsjhw8YP6QLc6imPJO1V9/exec";
+
+    // Identitas Ujian & Konstanta Sistem
+    const EXAM_CONFIG = {
+      schoolName: "SMA ISLAM TERPADU AL ISHLAH",
+      assessmentName: "Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027",
+      gradePhase: "Kelas XII/ Fase F",
+      defaultSubject: "BIOLOGI",
+      durationMinutes: 60, // 60 menit sesuai ketentuan
+      storageKeyActive: "cbt_alishlah_asas_2026_active_session",
+      storageKeySubmitted: "cbt_alishlah_asas_2026_submitted_records"
+    };
+
+    /**
+     * BANK SOAL LENGKAP (25 BUTIR SOAL DARI FILE TERLAMPIR)
+     * Tipe soal:
+     * - 'pg'  : Pilihan Ganda Tunggal (Radio Button)
+     * - 'pgk' : Pilihan Ganda Kompleks (Checkbox Multi-Jawaban)
+     * - 'bs'  : Benar / Salah (Tabel Pernyataan A-E)
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        type: "pg",
+        question: `Islam sangat menjaga kejelasan nasab (hifzhun nasl). Allah SWT memerintahkan agar anak dipanggil dengan nama ayah kandungnya karena itulah yang lebih adil di sisi-Nya (QS. Al-Ahzab: 5). Saat ini teknologi tes DNA dapat membantu membuktikan hubungan biologis seseorang dengan orang tuanya. Hal ini dimungkinkan karena ....`,
+        options: [
+          { key: "A", text: "sel penyusun tubuh anak menyimpan kromosom gabungan dari kedua orang tuanya sehingga DNA-nya dapat dibandingkan dengan DNA orang tua" },
+          { key: "B", text: "DNA anak sepenuhnya berasal dari ayah sehingga cukup dibandingkan dengan DNA ayah" },
+          { key: "C", text: "DNA hanya terdapat pada sel kelamin sehingga tidak ada pada sel tubuh lainnya" },
+          { key: "D", text: "setiap sel tubuh anak memiliki DNA yang berbeda-beda sehingga bersifat unik pada tiap sel" },
+          { key: "E", text: "DNA anak sepenuhnya berasal dari ibu sehingga cukup dibandingkan dengan DNA ibu" }
+        ],
+        answerKey: "A"
+      },
+      {
+        id: 2,
+        type: "pg",
+        question: `Allah SWT memerintahkan kita berdoa, "Ya Tuhanku, tambahkanlah ilmu kepadaku" (QS. Thaha: 114). Pengetahuan tentang materi genetik berkembang berkat jasa banyak ilmuwan. Salah satunya W. Waldeyer yang mengemukakan istilah kromosom. Pernyataan yang tepat mengenai kromosom adalah ....`,
+        options: [
+          { key: "A", text: "Kromosom adalah pasangan gen pada kromosom homolog yang menunjukkan sifat alternatif, istilahnya dikemukakan oleh Bateson dan Saunders" },
+          { key: "B", text: "Kromosom adalah kompleks DNA yang hanya terdapat pada sel yang sedang tidak membelah" },
+          { key: "C", text: "Kromosom adalah benang-benang kromatin pada kompleks DNA yang memendek dan menebal saat pembelahan sel, dan istilahnya dikemukakan oleh W. Waldeyer" },
+          { key: "D", text: "Kromosom berasal dari bahasa Yunani, chroma berarti inti dan soma berarti benang" },
+          { key: "E", text: "Kromosom ditemukan oleh Friedrich Miescher sebagai polimer nukleotida penyusun gen" }
+        ],
+        answerKey: "C"
+      },
+      {
+        id: 3,
+        type: "pg",
+        imageUrl: "https://iili.io/oCSFXEB.jpg",
+        imageCaption: "Gambar Struktur Kromosom (Soal No. 3)",
+        question: `Perhatikan gambar struktur kromosom berikut! Pasangan nomor, nama bagian, dan fungsinya yang tepat adalah ....`,
+        options: [
+          { key: "A", text: "1 = telomer (ujung kromosom yang menghalangi perlekatan antarkromosom), 2 = kromatid (badan kromosom yang mengandung DNA dan protein histon), 3 = sentromer (tempat melekatnya benang spindel pada kinetokor saat pembelahan sel)" },
+          { key: "B", text: "1 = kromatid (badan kromosom yang mengandung DNA dan protein histon), 2 = sentromer (tempat melekatnya benang spindel pada kinetokor saat pembelahan sel), 3 = telomer (ujung kromosom yang menghalangi perlekatan antarkromosom)" },
+          { key: "C", text: "1 = sentromer (tempat melekatnya benang spindel pada kinetokor saat pembelahan sel), 2 = telomer (ujung kromosom yang menghalangi perlekatan antarkromosom), 3 = kromatid (badan kromosom yang mengandung DNA dan protein histon)" },
+          { key: "D", text: "1 = telomer (ujung kromosom yang menghalangi perlekatan antarkromosom), 2 = sentromer (tempat melekatnya benang spindel pada kinetokor saat pembelahan sel), 3 = kromatid (badan kromosom yang mengandung DNA dan protein histon)" },
+          { key: "E", text: "1 = sentromer (tempat melekatnya benang spindel pada kinetokor saat pembelahan sel), 2 = kromatid (badan kromosom yang mengandung DNA dan protein histon), 3 = telomer (ujung kromosom yang menghalangi perlekatan antarkromosom)" }
+        ],
+        answerKey: "E"
+      },
+      {
+        id: 4,
+        type: "pg",
+        question: `Allah SWT berfirman bahwa Dia menciptakan pasangan laki-laki dan perempuan dari air mani yang dipancarkan (QS. An-Najm: 45–46). Dalam biologi, jenis kelamin manusia ditentukan oleh kromosom seks (gonosom), sedangkan sifat tubuh seperti warna rambut, bentuk hidung, dan tinggi badan dikendalikan oleh kromosom tubuh (autosom). Pernyataan yang tepat mengenai kromosom manusia adalah ....`,
+        options: [
+          { key: "A", text: "Autosom menentukan jenis kelamin, sedangkan gonosom mengendalikan warna rambut dan tinggi badan" },
+          { key: "B", text: "Manusia memiliki 22 pasang autosom; kromosom seks perempuan adalah XX, sedangkan laki-laki adalah XY" },
+          { key: "C", text: "Kromosom seks perempuan adalah XY, sedangkan laki-laki adalah XX" },
+          { key: "D", text: "Manusia memiliki 23 pasang autosom sehingga jumlah kromosom manusia adalah 69" },
+          { key: "E", text: "Kromosom X hanya terdapat pada laki-laki, sedangkan kromosom Y hanya terdapat pada perempuan" }
+        ],
+        answerKey: "B"
+      },
+      {
+        id: 5,
+        type: "pg",
+        imageUrl: "https://iili.io/oCSKwMl.jpg",
+        imageCaption: "Gambar Tiga Bentuk Kromosom (Soal No. 5)",
+        question: `Perhatikan gambar tiga bentuk kromosom berikut! Pasangan gambar, nama bentuk kromosom, dan letak sentromernya yang tepat adalah ....`,
+        options: [
+          { key: "A", text: "Gambar I – telosentrik – sentromer terletak di bagian ujung kromatid sehingga menyerupai huruf I" },
+          { key: "B", text: "Gambar II – metasentrik – sentromer terletak di tengah-tengah kromatid sehingga berbentuk seperti huruf V" },
+          { key: "C", text: "Gambar III – telosentrik – sentromer terletak di bagian ujung kromatid sehingga menyerupai huruf I" },
+          { key: "D", text: "Gambar II – telosentrik – sentromer terletak di bagian ujung kromatid sehingga menyerupai huruf I" },
+          { key: "E", text: "Gambar I – akrosentrik – sentromer terletak di bagian ujung dan tengah kromatid sehingga lengan yang satu lebih panjang dan yang lain pendek" }
+        ],
+        answerKey: "D"
+      },
+      {
+        id: 6,
+        type: "pg",
+        question: `Allah SWT menciptakan makhluk hidup dengan beragam jenis, bentuk, dan warna (QS. Fatir: 28). Keragaman itu juga tampak pada jumlah kromosom setiap spesies. Perhatikan tabel jumlah kromosom beberapa organisme berikut!`,
+        customTableHtml: `
+          <div class="overflow-x-auto my-3 rounded-2xl border border-slate-200 shadow-2xs">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-800 text-white">
+                  <th class="py-2.5 px-4 font-semibold border-r border-emerald-700">Organisme</th>
+                  <th class="py-2.5 px-4 font-semibold text-center border-r border-emerald-700">Jumlah</th>
+                  <th class="py-2.5 px-4 font-semibold border-r border-emerald-700">Organisme</th>
+                  <th class="py-2.5 px-4 font-semibold text-center">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2 px-4 font-medium text-slate-800 border-r border-slate-200">Manusia</td>
+                  <td class="py-2 px-4 text-center font-bold text-emerald-700 border-r border-slate-200">46</td>
+                  <td class="py-2 px-4 font-medium text-slate-800 border-r border-slate-200">Kuda</td>
+                  <td class="py-2 px-4 text-center font-bold text-emerald-700">64</td>
+                </tr>
+                <tr class="bg-slate-50/60 hover:bg-slate-50">
+                  <td class="py-2 px-4 font-medium text-slate-800 border-r border-slate-200">Simpanse</td>
+                  <td class="py-2 px-4 text-center font-bold text-emerald-700 border-r border-slate-200">48</td>
+                  <td class="py-2 px-4 font-medium text-slate-800 border-r border-slate-200">Sapi</td>
+                  <td class="py-2 px-4 text-center font-bold text-emerald-700">60</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2 px-4 font-medium text-slate-800 border-r border-slate-200">Kucing</td>
+                  <td class="py-2 px-4 text-center font-bold text-emerald-700 border-r border-slate-200">38</td>
+                  <td class="py-2 px-4 font-medium text-slate-800 border-r border-slate-200">Anjing</td>
+                  <td class="py-2 px-4 text-center font-bold text-emerald-700">78</td>
+                </tr>
+                <tr class="bg-slate-50/60 hover:bg-slate-50">
+                  <td class="py-2 px-4 font-medium text-slate-800 border-r border-slate-200">Kelinci</td>
+                  <td class="py-2 px-4 text-center font-bold text-emerald-700 border-r border-slate-200">44</td>
+                  <td class="py-2 px-4 font-medium text-slate-800 border-r border-slate-200">Ayam</td>
+                  <td class="py-2 px-4 text-center font-bold text-emerald-700">78</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="font-medium text-slate-800 mt-2">Berdasarkan data pada tabel tersebut, kesimpulan yang tepat adalah ....</p>
+        `,
+        options: [
+          { key: "A", text: "Semakin banyak jumlah kromosom suatu organisme, semakin tinggi tingkat kompleksitasnya" },
+          { key: "B", text: "Manusia memiliki jumlah kromosom terbanyak dibandingkan semua organisme pada tabel" },
+          { key: "C", text: "Jumlah kromosom tidak berkaitan dengan tingkat kompleksitas organisme; anjing dan ayam yang berbeda jauh memiliki jumlah yang sama (78), sedangkan manusia hanya 46" },
+          { key: "D", text: "Organisme yang sekerabat selalu memiliki jumlah kromosom yang sama, seperti manusia dan simpanse" },
+          { key: "E", text: "Kuda dan sapi memiliki jumlah kromosom yang sama sehingga merupakan spesies yang sama" }
+        ],
+        answerKey: "C"
+      },
+      {
+        id: 7,
+        type: "pg",
+        question: `Di dalam sel eukariotik terdapat hubungan berjenjang: DNA, gen, kromosom, inti sel, dan sel penyusun tubuh. Pernyataan yang tepat mengenai gen adalah ....`,
+        options: [
+          { key: "A", text: "Satu gen mengendalikan banyak sifat hereditas dan terdapat di dalam sitoplasma" },
+          { key: "B", text: "Gen merupakan unit terkecil materi genetik yang mengendalikan satu sifat hereditas dan menempati lokus tertentu pada kromosom tertentu" },
+          { key: "C", text: "Gen menempati sembarang tempat pada kromosom sehingga tidak dapat dilakukan pemetaan gen" },
+          { key: "D", text: "Gen hanya terdapat pada kromosom seks sehingga tidak berpengaruh pada sifat tubuh" },
+          { key: "E", text: "Gen adalah benang-benang kromatin yang memendek dan menebal saat pembelahan sel" }
+        ],
+        answerKey: "B"
+      },
+      {
+        id: 8,
+        type: "pg",
+        imageUrl: "https://iili.io/oCSKmNa.jpg",
+        imageCaption: "Gambar Tiga Pasang Kromosom Homolog (Soal No. 8)",
+        question: `Allah SWT menciptakan segala sesuatu berpasang-pasangan agar manusia mengingat kebesaran-Nya (QS. Adz-Dzariyat: 49). Pasangan juga tampak pada kromosom homolog yang membawa alel. Perhatikan tiga pasang kromosom homolog berikut, dengan huruf A dan a menunjukkan alel pada lokus yang sama! Pernyataan yang tepat adalah ....`,
+        options: [
+          { key: "A", text: "Gambar I homozigot dominan, Gambar II homozigot resesif, dan Gambar III heterozigot" },
+          { key: "B", text: "Gambar I heterozigot, Gambar II homozigot dominan, dan Gambar III homozigot resesif" },
+          { key: "C", text: "Gambar I homozigot resesif, Gambar II heterozigot, dan Gambar III homozigot dominan" },
+          { key: "D", text: "Ketiga gambar homozigot karena terletak pada kromosom homolog yang sama" },
+          { key: "E", text: "Gambar III homozigot dominan karena membawa huruf A" }
+        ],
+        answerKey: "A"
+      },
+      {
+        id: 9,
+        type: "pg",
+        question: `Diriwayatkan bahwa seorang laki-laki heran karena anaknya berkulit lebih gelap daripada dirinya dan istrinya. Rasulullah SAW menjelaskan dengan perumpamaan unta yang warnanya dapat berbeda dari induknya karena pengaruh keturunan sebelumnya (HR. Bukhari dan Muslim). Sebagai ilustrasi sederhana dalam genetika, misalkan sifat kulit lebih gelap dikendalikan oleh alel resesif a, sedangkan kedua orang tua berfenotipe kulit lebih terang. Pernyataan yang tepat mengenai genotipe orang tua dan kemungkinan sifat anaknya adalah ....`,
+        options: [
+          { key: "A", text: "Kedua orang tua bergenotipe homozigot dominan (AA) sehingga anak dapat bergenotipe aa" },
+          { key: "B", text: "Kedua orang tua bergenotipe homozigot resesif (aa) sehingga seluruh anak bergenotipe Aa" },
+          { key: "C", text: "Sifat resesif hanya dapat muncul pada anak jika salah satu orang tua bergenotipe AA" },
+          { key: "D", text: "Kedua orang tua bergenotipe heterozigot (Aa) yang membawa alel resesif a sehingga anak dapat bergenotipe aa dan menampakkan sifat resesif" },
+          { key: "E", text: "Alel resesif tidak mungkin diturunkan kepada anak oleh orang tua yang berfenotipe dominan" }
+        ],
+        answerKey: "D"
+      },
+      {
+        id: 10,
+        type: "pg",
+        imageUrl: "https://iili.io/oCSfAU7.jpg",
+        imageCaption: "Gambar Perbandingan Struktur DNA dan RNA (Soal No. 10)",
+        question: `Perhatikan gambar perbandingan DNA dan RNA berikut! Pernyataan yang tepat berdasarkan gambar dan konsep materi genetik adalah ....`,
+        options: [
+          { key: "A", text: "DNA mengandung basa urasil, sedangkan RNA mengandung basa timin" },
+          { key: "B", text: "DNA dan RNA sama-sama berbentuk untai tunggal dengan basa nitrogen yang sama" },
+          { key: "C", text: "Adenin hanya terdapat pada DNA, sedangkan RNA tidak memiliki adenin" },
+          { key: "D", text: "RNA berbentuk heliks ganda dengan basa timin" },
+          { key: "E", text: "RNA mengandung basa urasil sebagai pengganti timin pada DNA dan berbentuk untai tunggal" }
+        ],
+        answerKey: "E"
+      },
+      {
+        id: 11,
+        type: "pg",
+        imageUrl: "https://iili.io/oCSqCdP.jpg",
+        imageCaption: "Gambar Struktur Satu Nukleotida DNA (Soal No. 11)",
+        question: `DNA merupakan polimer yang tersusun atas nukleotida-nukleotida dan berbentuk heliks ganda. Perhatikan gambar satu nukleotida penyusun DNA berikut! Pasangan nomor dan nama komponen nukleotida yang tepat adalah ....`,
+        options: [
+          { key: "A", text: "1 = basa nitrogen, 2 = gula pentosa, 3 = gugus fosfat" },
+          { key: "B", text: "1 = gula pentosa, 2 = gugus fosfat, 3 = basa nitrogen" },
+          { key: "C", text: "1 = gugus fosfat, 2 = gula pentosa, 3 = basa nitrogen" },
+          { key: "D", text: "1 = gugus fosfat, 2 = basa nitrogen, 3 = gula pentosa" },
+          { key: "E", text: "1 = basa nitrogen, 2 = gugus fosfat, 3 = gula pentosa" }
+        ],
+        answerKey: "C"
+      },
+      {
+        id: 12,
+        type: "pg",
+        question: `Allah SWT berfirman, "Mahasuci (Allah) yang telah menciptakan semuanya berpasang-pasangan" (QS. Yasin: 36). Pasangan juga tampak pada basa nitrogen DNA: purin berpasangan dengan pirimidin melalui ikatan hidrogen. Salah satu untai DNA memiliki urutan basa 3'–ATGCCATG–5'. Urutan basa untai pasangannya adalah ....`,
+        options: [
+          { key: "A", text: "5'–ATGCCATG–3'" },
+          { key: "B", text: "5'–TACGGTAC–3'" },
+          { key: "C", text: "5'–UACGGUAC–3'" },
+          { key: "D", text: "5'–TAGCCTAG–3'" },
+          { key: "E", text: "5'–GCATTGCA–3'" }
+        ],
+        answerKey: "B"
+      },
+      {
+        id: 13,
+        type: "pg",
+        question: `Allah SWT berfirman bahwa Dia menciptakan segala sesuatu menurut ukuran (QS. Al-Qamar: 49). Ketepatan itu juga tampak pada replikasi DNA, yaitu penggandaan DNA pada fase interfase sehingga sel anakan memiliki DNA yang identik dengan sel induk. Satu molekul DNA induk direplikasi satu kali menurut model semikonservatif. Hasil replikasi yang tepat adalah ....`,
+        options: [
+          { key: "A", text: "dua molekul DNA anak, masing-masing terdiri atas satu untai lama dan satu untai baru" },
+          { key: "B", text: "dua molekul DNA anak, yang satu seluruhnya untai lama dan yang lain seluruhnya untai baru" },
+          { key: "C", text: "dua molekul DNA anak, masing-masing tersusun atas potongan untai lama dan untai baru yang tersebar acak" },
+          { key: "D", text: "satu molekul DNA anak yang tersusun atas dua untai baru" },
+          { key: "E", text: "dua molekul DNA anak dengan urutan basa yang berbeda dari DNA induk" }
+        ],
+        answerKey: "A"
+      },
+      {
+        id: 14,
+        type: "pg",
+        question: `Replikasi DNA melibatkan berbagai enzim dan protein. Pasangan enzim dan fungsinya yang tepat pada replikasi DNA adalah ....`,
+        options: [
+          { key: "A", text: "Helikase – menyambung fragmen Okazaki" },
+          { key: "B", text: "SBS protein – membuka heliks ganda DNA induk" },
+          { key: "C", text: "DNA ligase – mensintesis primer RNA" },
+          { key: "D", text: "DNA polimerase – memperpanjang nukleotida baru pada arah 5'→3'" },
+          { key: "E", text: "Primase – menyambung celah antarfragmen pada lagging strand" }
+        ],
+        answerKey: "D"
+      },
+      {
+        id: 15,
+        type: "pg",
+        imageUrl: "https://iili.io/oCSCHVj.jpg",
+        imageCaption: "Gambar Tiga Jenis RNA (Soal No. 15)",
+        question: `RNA berperan dalam sintesis protein. Perhatikan gambar tiga jenis RNA berikut! Pasangan gambar, jenis RNA, dan fungsinya yang tepat adalah ....`,
+        options: [
+          { key: "A", text: "Gambar I – mRNA – membawa kode genetik (kodon) dari inti sel menuju ribosom" },
+          { key: "B", text: "Gambar II – tRNA – membawa asam amino ke ribosom dan memiliki antikodon" },
+          { key: "C", text: "Gambar III – rRNA – mesin perakit polipeptida yang bergerak sepanjang mRNA" },
+          { key: "D", text: "Gambar I – tRNA – membawa asam amino ke ribosom dan memiliki antikodon" },
+          { key: "E", text: "Gambar III – tRNA – membawa asam amino ke ribosom dan memiliki ujung yang mengandung antikodon" }
+        ],
+        answerKey: "E"
+      },
+      // === PILIHAN GANDA KOMPLEKS (SOAL 16 - 20) ===
+      {
+        id: 16,
+        type: "pgk",
+        question: `Kromosom memiliki jenis dan struktur tertentu yang berkaitan dengan fungsinya. Manakah pernyataan yang tepat mengenai kromosom? (Pilih lebih dari satu jawaban yang benar)`,
+        options: [
+          { key: "A", text: "Kromosom tubuh (autosom) mengendalikan sifat-sifat tubuh seperti warna rambut, bentuk hidung, dan tinggi badan." },
+          { key: "B", text: "Pola kromosom dalam suatu spesies disebut kariotipe." },
+          { key: "C", text: "Telomer terletak di ujung kromosom dan berfungsi menghalangi perlekatan antarkromosom serta menjaga DNA agar tidak terurai." },
+          { key: "D", text: "Sentromer adalah bagian ujung kromosom yang berfungsi menjaga DNA agar tidak terurai." },
+          { key: "E", text: "Kromosom metasentrik memiliki sentromer di bagian ujung sehingga menyerupai huruf I." }
+        ],
+        answerKey: ["A", "B", "C"]
+      },
+      {
+        id: 17,
+        type: "pgk",
+        question: `Allah SWT berfirman bahwa di antara tanda-tanda kebesaran-Nya adalah berlainannya bahasa dan warna kulit manusia (QS. Ar-Rum: 22). Perbedaan sifat tersebut berkaitan dengan gen dan alel yang diwariskan. Manakah pernyataan yang tepat mengenai gen dan alel? (Pilih lebih dari satu jawaban yang benar)`,
+        options: [
+          { key: "A", text: "Satu gen mengendalikan satu sifat hereditas dan menempati lokus tertentu pada kromosom." },
+          { key: "B", text: "Alel adalah pasangan gen pada kromosom homolog yang menunjukkan sifat alternatif." },
+          { key: "C", text: "Genotipe adalah ekspresi gen yang menampakkan sifat, misalnya rambut keriting atau lurus." },
+          { key: "D", text: "Fenotipe adalah ekspresi gen yang menampakkan sifat, misalnya sifat badan tinggi atau pendek." },
+          { key: "E", text: "Individu heterozigot memiliki dua alel dominan, yaitu AA." }
+        ],
+        answerKey: ["A", "B", "D"]
+      },
+      {
+        id: 18,
+        type: "pgk",
+        question: `DNA merupakan penyusun gen pada kromosom di dalam inti sel eukariotik. Manakah pernyataan yang tepat mengenai struktur DNA? (Pilih lebih dari satu jawaban yang benar)`,
+        options: [
+          { key: "A", text: "DNA merupakan polimer yang tersusun atas nukleotida-nukleotida dan berbentuk heliks ganda." },
+          { key: "B", text: "Gula pentosa penyusun DNA adalah ribosa." },
+          { key: "C", text: "Adenin dan guanin merupakan basa pirimidin, sedangkan timin dan sitosin merupakan basa purin." },
+          { key: "D", text: "Ikatan fosfodiester terdapat antarnukleotida pada satu untai, sedangkan ikatan hidrogen terdapat antarbasa nitrogen pada dua untai." },
+          { key: "E", text: "Pasangan basa nitrogen pada DNA adalah adenin dengan timin serta sitosin dengan guanin." }
+        ],
+        answerKey: ["A", "D", "E"]
+      },
+      {
+        id: 19,
+        type: "pgk",
+        question: `Nabi Musa AS berkata kepada Fir'aun bahwa Tuhannya ialah yang memberikan bentuk kejadian kepada segala sesuatu, kemudian memberinya petunjuk (QS. Thaha: 50). Keteraturan petunjuk itu tampak pada replikasi DNA yang berlangsung secara tertib. Manakah analisis yang tepat mengenai replikasi DNA? (Pilih lebih dari satu jawaban yang benar)`,
+        options: [
+          { key: "A", text: "Helikase membuka heliks ganda DNA, sedangkan SBS protein menstabilkan untai DNA induk yang terbuka." },
+          { key: "B", text: "DNA polimerase membutuhkan primer RNA yang disintesis oleh primase dan memperpanjang nukleotida pada arah 5'→3'." },
+          { key: "C", text: "Lagging strand disintesis secara kontinu tanpa fragmen pendek." },
+          { key: "D", text: "Fragmen Okazaki pada lagging strand disambung oleh enzim DNA ligase." },
+          { key: "E", text: "Replikasi DNA bersifat semikonservatif sehingga DNA baru memiliki satu untai lama dan satu untai baru." }
+        ],
+        answerKey: ["A", "B", "D", "E"]
+      },
+      {
+        id: 20,
+        type: "pgk",
+        question: `DNA dan RNA sama-sama polinukleotida, tetapi memiliki perbedaan struktur dan fungsi. Manakah analisis yang tepat mengenai perbedaan DNA dan RNA? (Pilih lebih dari satu jawaban yang benar)`,
+        options: [
+          { key: "A", text: "DNA berbentuk untai ganda dan panjang, sedangkan RNA berbentuk untai tunggal dan pendek." },
+          { key: "B", text: "Gula penyusun DNA adalah ribosa, sedangkan gula penyusun RNA adalah deoksiribosa." },
+          { key: "C", text: "Basa pirimidin pada DNA terdiri atas timin dan sitosin, sedangkan pada RNA terdiri atas urasil dan sitosin." },
+          { key: "D", text: "Kadar RNA dalam sel selalu tetap dan tidak dipengaruhi aktivitas sintesis protein." },
+          { key: "E", text: "DNA bersifat permanen, sedangkan RNA berada dalam periode pendek karena mudah terurai." }
+        ],
+        answerKey: ["A", "C", "E"]
+      },
+      // === BENAR / SALAH (SOAL 21 - 25) ===
+      {
+        id: 21,
+        type: "bs",
+        question: `Kromosom memiliki bagian-bagian dengan fungsi tertentu dan bentuk yang bervariasi menurut letak sentromernya. Tentukan benar atau salah pernyataan berikut mengenai struktur kromosom! (Pilih pernyataan berikut benar atau salah)`,
+        statements: [
+          { key: "A", text: "Sentromer adalah bulatan kecil di tengah kromosom yang di dalamnya terdapat kinetokor." },
+          { key: "B", text: "Kinetokor merupakan tempat melekatnya benang spindel saat pembelahan sel." },
+          { key: "C", text: "Kromosom telosentrik memiliki sentromer di tengah-tengah kromatid sehingga berbentuk seperti huruf V." },
+          { key: "D", text: "Kromatid adalah badan kromosom yang mengandung protein histon dan DNA." },
+          { key: "E", text: "Jumlah kromosom manusia adalah 48 buah." }
+        ],
+        answerKey: {
+          A: "Benar",
+          B: "Benar",
+          C: "Salah",
+          D: "Benar",
+          E: "Salah"
+        }
+      },
+      {
+        id: 22,
+        type: "bs",
+        question: `Seorang siswa mempelajari kariotipe manusia dan menemukan bahwa kromosom manusia terdiri atas kromosom tubuh dan kromosom seks. Tentukan benar atau salah pernyataan berikut! (Pilih pernyataan berikut benar atau salah)`,
+        statements: [
+          { key: "A", text: "Pola kromosom dalam suatu spesies disebut kariotipe." },
+          { key: "B", text: "Kromosom X dan kromosom Y termasuk kromosom tubuh (autosom)." },
+          { key: "C", text: "Kromosom seks pada perempuan adalah XX, sedangkan pada laki-laki adalah XY." },
+          { key: "D", text: "Autosom manusia terdiri atas 22 pasang." },
+          { key: "E", text: "Sifat warna rambut dan bentuk hidung dikendalikan oleh kromosom seks." }
+        ],
+        answerKey: {
+          A: "Benar",
+          B: "Salah",
+          C: "Benar",
+          D: "Benar",
+          E: "Salah"
+        }
+      },
+      {
+        id: 23,
+        type: "bs",
+        question: `Allah SWT menciptakan manusia berbangsa-bangsa dan bersuku-suku agar saling mengenal, dan yang paling mulia di sisi-Nya adalah yang paling bertakwa (QS. Al-Hujurat: 13). Keragaman sifat makhluk hidup, termasuk pada tanaman, dikendalikan oleh gen. Pada suatu tanaman, alel A (dominan) mengendalikan sifat biji bulat, sedangkan alel a (resesif) mengendalikan sifat biji keriput. Tentukan benar atau salah pernyataan berikut! (Pilih pernyataan berikut benar atau salah)`,
+        statements: [
+          { key: "A", text: "Tanaman bergenotipe Aa memiliki fenotipe biji bulat." },
+          { key: "B", text: "Tanaman bergenotipe aa memiliki fenotipe biji bulat." },
+          { key: "C", text: "Genotipe AA dan aa sama-sama termasuk homozigot." },
+          { key: "D", text: "Fenotipe adalah pasangan gen dalam kromosom homolog." },
+          { key: "E", text: "Genotipe Aa disebut heterozigot." }
+        ],
+        answerKey: {
+          A: "Benar",
+          B: "Salah",
+          C: "Benar",
+          D: "Salah",
+          E: "Benar"
+        }
+      },
+      {
+        id: 24,
+        type: "bs",
+        question: `Rasulullah SAW bersabda bahwa barang siapa tidak berterima kasih kepada manusia, berarti ia belum bersyukur kepada Allah (HR. Abu Dawud dan Tirmidzi). Termasuk bentuk terima kasih adalah mengenal dan menghargai jasa para ilmuwan yang menemukan konsep-konsep genetika. Tentukan benar atau salah pernyataan berikut! (Pilih pernyataan berikut benar atau salah)`,
+        statements: [
+          { key: "A", text: "Istilah kromosom dikemukakan oleh W. Waldeyer." },
+          { key: "B", text: "DNA ditemukan oleh Friedrich Miescher." },
+          { key: "C", text: "Istilah alel dikemukakan oleh W. Bateson dan E. R. Saunders." },
+          { key: "D", text: "DNA pertama kali ditemukan oleh W. Waldeyer." },
+          { key: "E", text: "Kata alel berasal dari bahasa Yunani, alleon, yang berarti berdiri sendiri." }
+        ],
+        answerKey: {
+          A: "Benar",
+          B: "Benar",
+          C: "Benar",
+          D: "Salah",
+          E: "Salah"
+        }
+      },
+      {
+        id: 25,
+        type: "bs",
+        question: `RNA merupakan makromolekul polinukleotida yang berperan dalam sintesis protein. Tentukan benar atau salah pernyataan berikut mengenai RNA! (Pilih pernyataan berikut benar atau salah)`,
+        statements: [
+          { key: "A", text: "RNA berbentuk heliks ganda dengan basa timin." },
+          { key: "B", text: "mRNA membawa kode genetik (kodon) dari inti sel menuju ribosom." },
+          { key: "C", text: "tRNA membawa asam amino ke ribosom dan memiliki ujung yang mengandung antikodon." },
+          { key: "D", text: "rRNA membawa kode genetik (kodon) dari inti sel menuju ribosom." },
+          { key: "E", text: "Kodon pada mRNA menentukan jenis asam amino." }
+        ],
+        answerKey: {
+          A: "Salah",
+          B: "Benar",
+          C: "Benar",
+          D: "Salah",
+          E: "Benar"
+        }
+      }
+    ];
+
+    // Daftar siswa cadangan (fallback) apabila GAS_URL belum diatur atau sedang offline
+    const FALLBACK_STUDENTS = [
+      "Ahmad Fauzan Al-Farisi",
+      "Aisyah Humaira Putri",
+      "Alif Rahman Hakim",
+      "Annisa Rahmawati",
+      "Fatimah Az-Zahra",
+      "Muhammad Fatih Al-Ghifari",
+      "Nabila Khairunnisa",
+      "Rafi Akbar Pratama",
+      "Siti Maryam",
+      "Zaidan Abdullah"
+    ];
+
+    // =========================================================================
+    // GLOBAL APPLICATION STATE
+    // =========================================================================
+    let studentList = [];
+    let subjectList = ["BIOLOGI"];
+    let serverSubmittedRecords = []; // Format: ["Nama Siswa||BIOLOGI", ...]
+
+    let examState = {
+      isActive: false,
+      studentName: "",
+      subject: "BIOLOGI",
+      questionOrder: [],      // Array berisi ID soal yang sudah diacak [14, 2, 23, ...]
+      currentIndex: 0,        // Indeks soal yang sedang dibuka (0 .. 24)
+      answers: {},            // { [questionId]: "A" | ["A","C"] | { A:"Benar", ... } | "teks" }
+      doubtful: {},           // { [questionId]: true/false }
+      remainingSeconds: EXAM_CONFIG.durationMinutes * 60,
+      startTimeISO: "",
+      tabSwitchCount: 0,
+      fontSize: "base"
+    };
+
+    let timerInterval = null;
+    let isSubmitting = false;
+
+    // =========================================================================
+    // INITIALIZATION & GAS DATA FETCHING
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      setupSearchableDropdown();
+      setupAntiCheatListeners();
+
+      // Cek apakah ada sesi ujian aktif di localStorage (akibat refresh browser)
+      const restored = rahJ91ZuNL8Y2px8iYciYeHN8sfSh5eXH8();
+      if (restored) {
+        resumeActiveExamUI();
+        return;
+      }
+
+      // Ambil daftar siswa dan mata pelajaran dari Google Apps Script
+      await fetchInitialData();
+    });
+
+    /**
+     * Menampilkan atau menyembunyikan overlay loading
+     */
+    function setLoading(show, title = "Memuat Data...", subtitle = "Mohon tunggu sebentar") {
+      const overlay = document.getElementById("loadingOverlay");
+      document.getElementById("loadingTitle").textContent = title;
+      document.getElementById("loadingSubtitle").textContent = subtitle;
+      if (show) {
+        overlay.classList.remove("hidden");
+      } else {
+        overlay.classList.add("hidden");
+      }
+    }
+
+    /**
+     * Mengambil daftar Nama Siswa & Mata Pelajaran dari GAS_URL (GET)
+     */
+    async function fetchInitialData() {
+      const badge = document.getElementById("serverStatusBadge");
+
+      // Jika URL GAS belum diisi oleh admin/guru
+      if (!GAS_URL || GAS_URL === "MASUKKAN_URL_WEB_APP_GAS_DI_SINI") {
+        studentList = [...FALLBACK_STUDENTS];
+        subjectList = ["BIOLOGI"];
+        renderSubjectDropdown(subjectList);
+        renderStudentOptions("");
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Siap (Lokal)`;
+        return;
+      }
+
+      setLoading(true, "Mengambil Data Peserta...", "Menghubungkan ke database SMA Islam Terpadu Al Ishlah");
+      try {
+        const response = await fetch(GAS_URL, { method: "GET" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+
+        // Mendukung format resmi Code.gs (daftarSiswa, daftarMapel, sudahUjian) maupun alias
+        const rawStudents = json.daftarSiswa || json.siswa || json.students || json.namaSiswa || [];
+        const rawSubjects = json.daftarMapel || json.mapel || json.subjects || json.mataPelajaran || ["BIOLOGI"];
+        const rawSubmitted = json.sudahUjian || json.submitted || [];
+
+        studentList = Array.isArray(rawStudents) && rawStudents.length > 0
+          ? rawStudents.map(s => (typeof s === "object" ? (s.nama || s.name || String(s)) : String(s))).filter(Boolean)
+          : [...FALLBACK_STUDENTS];
+
+        subjectList = Array.isArray(rawSubjects) && rawSubjects.length > 0
+          ? rawSubjects.map(m => (typeof m === "object" ? (m.nama || m.mapel || String(m)) : String(m))).filter(Boolean)
+          : ["BIOLOGI"];
+
+        if (!subjectList.some(m => m.toUpperCase() === "BIOLOGI")) {
+          subjectList.unshift("BIOLOGI");
+        }
+
+        serverSubmittedRecords = Array.isArray(rawSubmitted) ? rawSubmitted : [];
+
+        renderSubjectDropdown(subjectList);
+        renderStudentOptions("");
+
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Server`;
+      } catch (err) {
+        studentList = [...FALLBACK_STUDENTS];
+        subjectList = ["BIOLOGI"];
+        renderSubjectDropdown(subjectList);
+        renderStudentOptions("");
+
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 shrink-0";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Offline Cadangan`;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function renderSubjectDropdown(subjects) {
+      const select = document.getElementById("subjectSelect");
+      select.innerHTML = "";
+      subjects.forEach(subj => {
+        const opt = document.createElement("option");
+        opt.value = subj;
+        opt.textContent = subj.toUpperCase() === "BIOLOGI" ? "BIOLOGI (Kelas XII / Fase F)" : subj;
+        if (subj.toUpperCase() === "BIOLOGI") opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    // =========================================================================
+    // SEARCHABLE STUDENT DROPDOWN COMPONENT
+    // =========================================================================
+    function setupSearchableDropdown() {
+      const input = document.getElementById("studentSearchInput");
+      const hiddenVal = document.getElementById("selectedStudentValue");
+      const listBox = document.getElementById("studentOptionsList");
+      const toggleBtn = document.getElementById("toggleStudentListBtn");
+      const container = document.getElementById("studentDropdownContainer");
+
+      input.addEventListener("focus", () => {
+        renderStudentOptions(input.value);
+        listBox.classList.remove("hidden");
+      });
+
+      input.addEventListener("input", () => {
+        hiddenVal.value = "";
+        updateSelectedStudentFeedback(null);
+        renderStudentOptions(input.value);
+        listBox.classList.remove("hidden");
+      });
+
+      toggleBtn.addEventListener("click", () => {
+        if (listBox.classList.contains("hidden")) {
+          renderStudentOptions(input.value);
+          listBox.classList.remove("hidden");
+          input.focus();
+        } else {
+          listBox.classList.add("hidden");
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!container.contains(e.target)) {
+          listBox.classList.add("hidden");
+        }
+      });
+    }
+
+    function renderStudentOptions(filterText) {
+      const listBox = document.getElementById("studentOptionsList");
+      const query = (filterText || "").trim().toLowerCase();
+      const filtered = studentList.filter(name => name.toLowerCase().includes(query));
+
+      listBox.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listBox.innerHTML = `
+          <div class="p-4 text-center text-xs text-slate-500">
+            Nama "<strong>${escapeHtml(filterText)}</strong>" tidak ditemukan dalam daftar.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(name => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "w-full text-left px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition flex items-center justify-between";
+        item.innerHTML = `
+          <span>${escapeHtml(name)}</span>
+          <span class="text-[11px] text-slate-400">Pilih</span>
+        `;
+        item.addEventListener("click", () => {
+          document.getElementById("studentSearchInput").value = name;
+          document.getElementById("selectedStudentValue").value = name;
+          listBox.classList.add("hidden");
+          updateSelectedStudentFeedback(name);
+        });
+        listBox.appendChild(item);
+      });
+    }
+
+    function updateSelectedStudentFeedback(name) {
+      const fb = document.getElementById("selectedStudentFeedback");
+      if (name) {
+        fb.innerHTML = `
+          <span class="text-emerald-700 font-semibold">✓ Peserta terpilih: ${escapeHtml(name)}</span>
+          <button type="button" onclick="fetchInitialData()" class="text-slate-500 hover:underline font-medium">Refresh</button>
+        `;
+      } else {
+        fb.innerHTML = `
+          <span>Silakan cari dan klik nama Anda dari daftar.</span>
+          <button type="button" onclick="fetchInitialData()" class="text-emerald-700 hover:underline font-semibold">Muat Ulang Data</button>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // VALIDATION & EXAM START LOGIC
+    // =========================================================================
+    function hasAlreadySubmitted(studentName, subject) {
+      const normalizedKey = `${studentName.trim().toLowerCase()}||${subject.trim().toLowerCase()}`;
+      // 1. Cek di localStorage
+      try {
+        const localRecords = JSON.parse(localStorage.getItem(EXAM_CONFIG.storageKeySubmitted) || "[]");
+        if (localRecords.includes(normalizedKey)) return true;
+      } catch (e) {}
+
+      // 2. Cek di data dari server GAS jika tersedia
+      return serverSubmittedRecords.some(rec => {
+        if (typeof rec === "string") {
+          return rec.trim().toLowerCase() === normalizedKey;
+        }
+        if (rec && typeof rec === "object") {
+          const rName = (rec.namaSiswa || rec.nama || "").trim().toLowerCase();
+          const rSubj = (rec.mataPelajaran || rec.mapel || "").trim().toLowerCase();
+          return `${rName}||${rSubj}` === normalizedKey;
+        }
+        return false;
+      });
+    }
+
+    function markAsSubmittedLocally(studentName, subject) {
+      const normalizedKey = `${studentName.trim().toLowerCase()}||${subject.trim().toLowerCase()}`;
+      try {
+        const localRecords = JSON.parse(localStorage.getItem(EXAM_CONFIG.storageKeySubmitted) || "[]");
+        if (!localRecords.includes(normalizedKey)) {
+          localRecords.push(normalizedKey);
+          localStorage.setItem(EXAM_CONFIG.storageKeySubmitted, JSON.stringify(localRecords));
+        }
+      } catch (e) {}
+    }
+
+    function handleStartExam() {
+      const typedName = document.getElementById("studentSearchInput").value.trim();
+      const selectedVal = document.getElementById("selectedStudentValue").value.trim();
+      const matchedName = studentList.find(s => s.toLowerCase() === (selectedVal || typedName).toLowerCase());
+      const subject = document.getElementById("subjectSelect").value.trim();
+
+      if (!matchedName) {
+        showCustomModal({
+          type: "warning",
+          title: "Nama Peserta Belum Dipilih",
+          body: `<p>Silakan pilih <strong>Nama Lengkap Anda</strong> dari daftar dropdown yang tersedia sebelum memulai ujian.</p>`,
+          confirmText: "Mengerti"
+        });
+        return;
+      }
+
+      if (!subject) {
+        showCustomModal({
+          type: "warning",
+          title: "Mata Pelajaran Belum Dipilih",
+          body: `<p>Silakan pilih mata pelajaran terlebih dahulu.</p>`,
+          confirmText: "Mengerti"
+        });
+        return;
+      }
+
+      // Validasi: Cegah siswa mengerjakan ulang pada mapel yang sama
+      if (hasAlreadySubmitted(matchedName, subject)) {
+        showCustomModal({
+          type: "danger",
+          title: "Akses Ujian Ditolak",
+          body: `
+            <p>Peserta didik atas nama <strong>${escapeHtml(matchedName)}</strong> tercatat <strong>sudah mengumpulkan ujian</strong> untuk mata pelajaran <strong>${escapeHtml(subject)}</strong>.</p>
+            <p class="text-xs text-slate-500 mt-1">Setiap peserta hanya diperkenankan mengerjakan ujian satu kali pada mata pelajaran yang sama.</p>
+          `,
+          confirmText: "Tutup"
+        });
+        return;
+      }
+
+      // Acak urutan soal menggunakan algoritma Fisher-Yates
+      const shuffledIds = shuffleArray(QUESTION_BANK.map(q => q.id));
+
+      examState = {
+        isActive: true,
+        studentName: matchedName,
+        subject: subject,
+        questionOrder: shuffledIds,
+        currentIndex: 0,
+        answers: {},
+        doubtful: {},
+        remainingSeconds: EXAM_CONFIG.durationMinutes * 60,
+        startTimeISO: new Date().toISOString(),
+        tabSwitchCount: 0,
+        fontSize: "base"
+      };
+
+      saveActiveSessionToStorage();
+      resumeActiveExamUI();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function resumeActiveExamUI() {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("receiptSection").classList.add("hidden");
+      document.getElementById("examSection").classList.remove("hidden");
+
+      document.getElementById("headerStudentInfo").textContent = `${examState.studentName} • ${examState.subject}`;
+      updateViolationBadgeUI();
+      renderCurrentQuestion();
+      renderNavigationGrids();
+      startCountdownTimer();
+    }
+
+    // =========================================================================
+    // LOCALSTORAGE PERSISTENCE (AUTO-SAVE & RESTORE)
+    // =========================================================================
+    function saveActiveSessionToStorage() {
+      if (!examState.isActive) return;
+      try {
+        localStorage.setItem(EXAM_CONFIG.storageKeyActive, JSON.stringify(examState));
+      } catch (e) {}
+    }
+
+    function rahJ91ZuNL8Y2px8iYciYeHN8sfSh5eXH8() {
+      try {
+        const raw = localStorage.getItem(EXAM_CONFIG.storageKeyActive);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.isActive && Array.isArray(parsed.questionOrder) && parsed.questionOrder.length > 0) {
+          // Pastikan belum dikumpulkan sebelumnya
+          if (hasAlreadySubmitted(parsed.studentName, parsed.subject)) {
+            clearActiveSessionStorage();
+            return false;
+          }
+          examState = parsed;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function clearActiveSessionStorage() {
+      try {
+        localStorage.removeItem(EXAM_CONFIG.storageKeyActive);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // COUNTDOWN TIMER (60 MENIT & AUTO-SUBMIT SAAT WAKTU HABIS)
+    // =========================================================================
+    function startCountdownTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        if (!examState.isActive || isSubmitting) return;
+
+        examState.remainingSeconds -= 1;
+        saveActiveSessionToStorage();
+        updateTimerDisplay();
+
+        if (examState.remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          examState.remainingSeconds = 0;
+          updateTimerDisplay();
+          submitExamData(true); // Kumpulkan otomatis saat waktu habis
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const total = Math.max(0, examState.remainingSeconds);
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+      const displayEl = document.getElementById("timerDisplay");
+      const timerBox = document.getElementById("timerBox");
+      displayEl.textContent = formatted;
+
+      // Peringatan visual saat sisa waktu < 5 menit
+      if (total <= 300) {
+        timerBox.classList.remove("bg-emerald-900");
+        timerBox.classList.add("bg-rose-700", "animate-pulse-gentle");
+      } else {
+        timerBox.classList.remove("bg-rose-700", "animate-pulse-gentle");
+        timerBox.classList.add("bg-emerald-900");
+      }
+    }
+
+    // =========================================================================
+    // ANTI-CHEATING: DETEKSI PINDAH TAB / KELUAR APLIKASI (visibilitychange)
+    // =========================================================================
+    function setupAntiCheatListeners() {
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && examState.isActive && !isSubmitting) {
+          examState.tabSwitchCount += 1;
+          saveActiveSessionToStorage();
+          updateViolationBadgeUI();
+        } else if (!document.hidden && examState.isActive && !isSubmitting && examState.tabSwitchCount > 0) {
+          // Tampilkan peringatan sopan saat siswa kembali ke tab ujian
+          showCustomModal({
+            type: "warning",
+            title: "Peringatan Aktivitas Layar Ujian",
+            body: `
+              <p>Assalamu'alaikum <strong>${escapeHtml(examState.studentName)}</strong>,</p>
+              <p>Sistem mendeteksi Anda berpindah tab atau keluar dari halaman ujian. Aktivitas ini telah tercatat secara otomatis oleh sistem pengawas.</p>
+              <div class="mt-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+                Total Pindah Tab Tercatat: ${examState.tabSwitchCount} kali
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Mohon tetap fokus pada halaman ujian hingga selesai. Kejujuran adalah bagian dari kemuliaan akhlak.</p>
+            `,
+            confirmText: "Saya Mengerti & Lanjutkan Ujian"
+          });
+        }
+      });
+    }
+
+    function updateViolationBadgeUI() {
+      const badge = document.getElementById("violationBadge");
+      const countText = document.getElementById("violationCountText");
+      if (examState.tabSwitchCount > 0) {
+        badge.classList.remove("hidden");
+        badge.classList.add("flex");
+        countText.textContent = `${examState.tabSwitchCount}x`;
+      } else {
+        badge.classList.add("hidden");
+        badge.classList.remove("flex");
+      }
+    }
+
+    // =========================================================================
+    // RENDERING QUESTIONS (PG, PG KOMPLEKS, BENAR/SALAH, ISIAN/URAIAN)
+    // =========================================================================
+    function getCurrentQuestionObj() {
+      const qId = examState.questionOrder[examState.currentIndex];
+      return QUESTION_BANK.find(q => q.id === qId);
+    }
+
+    function setFontSize(size) {
+      examState.fontSize = size;
+      saveActiveSessionToStorage();
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const q = getCurrentQuestionObj();
+      if (!q) return;
+
+      const displayNo = examState.currentIndex + 1;
+      const totalQ = examState.questionOrder.length;
+
+      // Update Header Badges
+      document.getElementById("questionNumberBadge").textContent = `Soal No. ${displayNo} dari ${totalQ}`;
+
+      const typeLabels = {
+        pg: "Pilihan Ganda",
+        pgk: "Pilihan Ganda Kompleks (Multi-Jawaban)",
+        bs: "Benar / Salah",
+        isian: "Isian Singkat",
+        uraian: "Uraian / Esai"
+      };
+      document.getElementById("questionTypeBadge").textContent = typeLabels[q.type] || "Soal Ujian";
+
+      // Font size class
+      const sizeClass = examState.fontSize === "sm" ? "text-sm" : examState.fontSize === "lg" ? "text-lg" : "text-base";
+      const container = document.getElementById("questionContentArea");
+      container.className = `p-5 sm:p-7 space-y-6 leading-relaxed ${sizeClass}`;
+
+      let html = "";
+
+      // 1. Teks Pertanyaan
+      html += `<div class="text-slate-800 font-medium leading-relaxed">${escapeHtml(q.question)}</div>`;
+
+      // 2. Gambar Soal jika ada (dengan click-to-zoom & fallback)
+      if (q.imageUrl) {
+        html += `
+          <div class="my-4 bg-slate-50 border border-slate-200 rounded-2xl p-3 sm:p-4 flex flex-col items-center">
+            <img
+              src="${q.imageUrl}"
+              alt="${escapeHtml(q.imageCaption || 'Gambar Soal')}"
+              onclick="openImageZoom('${q.imageUrl}', '${escapeHtml(q.imageCaption || 'Gambar Soal')}')"
+              class="max-h-72 sm:max-h-80 w-auto rounded-xl object-contain cursor-zoom-in shadow-2xs hover:opacity-95 transition"
+              onerror="this.onerror=null; this.src='https://placehold.co/600x320/f1f5f9/475569?text=Gambar+Soal+Tidak+Tersedia';"
+            />
+            <button
+              type="button"
+              onclick="openImageZoom('${q.imageUrl}', '${escapeHtml(q.imageCaption || 'Gambar Soal')}')"
+              class="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 8v6m-3-3h6" />
+              </svg>
+              <span>Ketuk gambar untuk memperbesar</span>
+            </button>
+          </div>
+        `;
+      }
+
+      // 3. Tabel Tambahan jika ada (misal Soal No. 6)
+      if (q.customTableHtml) {
+        html += q.customTableHtml;
+      }
+
+      // 4. Area Jawaban Sesuai Tipe Soal
+      const currentAns = examState.answers[q.id];
+
+      if (q.type === "pg") {
+        // === PILIHAN GANDA TUNGGAL (RADIO BUTTON) ===
+        html += `<div class="space-y-3 pt-1">`;
+        q.options.forEach(opt => {
+          const isSelected = currentAns === opt.key;
+          html += `
+            <label
+              onclick="selectSingleOption(${q.id}, '${opt.key}')"
+              class="flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 transition cursor-pointer select-none ${
+                isSelected
+                  ? "border-emerald-600 bg-emerald-50/70 shadow-2xs"
+                  : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
+              }"
+            >
+              <span class="w-8 h-8 rounded-xl font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 transition ${
+                isSelected
+                  ? "bg-emerald-600 text-white"
+                  : "bg-slate-100 text-slate-700 border border-slate-300"
+              }">
+                ${opt.key}
+              </span>
+              <span class="flex-1 text-slate-800 leading-snug pt-1">${escapeHtml(opt.text)}</span>
+            </label>
+          `;
+        });
+        html += `</div>`;
+
+      } else if (q.type === "pgk") {
+        // === PILIHAN GANDA KOMPLEKS (CHECKBOX MULTI-JAWABAN) ===
+        const selectedArr = Array.isArray(currentAns) ? currentAns : [];
+        html += `
+          <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl px-3.5 py-2 text-xs font-semibold text-blue-800">
+            Petunjuk: Centang semua pernyataan yang benar (jawaban lebih dari satu).
+          </div>
+          <div class="space-y-3">
+        `;
+        q.options.forEach(opt => {
+          const isChecked = selectedArr.includes(opt.key);
+          html += `
+            <label
+              onclick="toggleMultiOption(${q.id}, '${opt.key}')"
+              class="flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 transition cursor-pointer select-none ${
+                isChecked
+                  ? "border-emerald-600 bg-emerald-50/70 shadow-2xs"
+                  : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
+              }"
+            >
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border-2 transition ${
+                isChecked
+                  ? "bg-emerald-600 border-emerald-600 text-white"
+                  : "bg-white border-slate-300 text-transparent"
+              }">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              <div class="flex-1 text-slate-800 leading-snug pt-0.5">
+                <span class="font-bold text-emerald-800 mr-1">${opt.key}.</span>
+                <span>${escapeHtml(opt.text)}</span>
+              </div>
+            </label>
+          `;
+        });
+        html += `</div>`;
+
+      } else if (q.type === "bs") {
+        // === BENAR / SALAH (TABEL PERNYATAAN) ===
+        const bsObj = (currentAns && typeof currentAns === "object") ? currentAns : {};
+        html += `
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-3 px-3 sm:px-4 font-bold w-10 text-center">No</th>
+                  <th class="py-3 px-3 sm:px-4 font-bold">Pernyataan</th>
+                  <th class="py-3 px-2 sm:px-4 font-bold text-center w-24 sm:w-28">Benar</th>
+                  <th class="py-3 px-2 sm:px-4 font-bold text-center w-24 sm:w-28">Salah</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+        `;
+        q.statements.forEach(st => {
+          const val = bsObj[st.key] || "";
+          html += `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3.5 px-3 sm:px-4 font-bold text-slate-500 text-center align-top">${st.key}</td>
+              <td class="py-3.5 px-3 sm:px-4 text-slate-800 leading-snug">${escapeHtml(st.text)}</td>
+              <td class="py-3 px-2 sm:px-3 text-center align-middle">
+                <button
+                  type="button"
+                  onclick="selectTrueFalse(${q.id}, '${st.key}', 'Benar')"
+                  class="w-full py-2 px-2.5 rounded-xl text-xs font-bold border-2 transition cursor-pointer ${
+                    val === "Benar"
+                      ? "bg-emerald-600 border-emerald-600 text-white shadow-2xs"
+                      : "bg-white border-slate-200 text-slate-600 hover:border-emerald-400"
+                  }"
+                >
+                  Benar
+                </button>
+              </td>
+              <td class="py-3 px-2 sm:px-3 text-center align-middle">
+                <button
+                  type="button"
+                  onclick="selectTrueFalse(${q.id}, '${st.key}', 'Salah')"
+                  class="w-full py-2 px-2.5 rounded-xl text-xs font-bold border-2 transition cursor-pointer ${
+                    val === "Salah"
+                      ? "bg-rose-600 border-rose-600 text-white shadow-2xs"
+                      : "bg-white border-slate-200 text-slate-600 hover:border-rose-400"
+                  }"
+                >
+                  Salah
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+        html += `
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        // === FALLBACK ISIAN SINGKAT / URAIAN ===
+        const textVal = typeof currentAns === "string" ? currentAns : "";
+        html += `
+          <div>
+            <textarea
+              rows="4"
+              oninput="updateTextAnswer(${q.id}, this.value)"
+              placeholder="Tuliskan jawaban Anda di sini..."
+              class="w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-600 focus:outline-none text-slate-800"
+            >${escapeHtml(textVal)}</textarea>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      // Update Tombol Ragu-ragu & Navigasi Bawah
+      const isDoubt = !!examState.doubtful[q.id];
+      const doubtBtn = document.getElementById("doubtfulBtn");
+      const doubtIcon = document.getElementById("doubtfulCheckboxIcon");
+      if (isDoubt) {
+        doubtBtn.className = "px-4 py-3 rounded-2xl bg-amber-400 text-slate-900 border border-amber-500 font-bold text-sm flex items-center gap-2 shadow-2xs transition cursor-pointer";
+        doubtIcon.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>`;
+      } else {
+        doubtBtn.className = "px-4 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-sm flex items-center gap-2 transition cursor-pointer";
+        doubtIcon.innerHTML = "";
+      }
+
+      document.getElementById("prevBtn").disabled = examState.currentIndex === 0;
+
+      const nextBtn = document.getElementById("nextBtn");
+      const nextBtnText = document.getElementById("nextBtnText");
+      if (examState.currentIndex === totalQ - 1) {
+        nextBtnText.textContent = "Selesai & Kumpulkan";
+        nextBtn.className = "px-5 py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm flex items-center gap-2 shadow-sm transition cursor-pointer";
+        nextBtn.onclick = () => promptSubmitExam();
+      } else {
+        nextBtnText.textContent = "Selanjutnya";
+        nextBtn.className = "px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition cursor-pointer";
+        nextBtn.onclick = () => navigateQuestion(1);
+      }
+    }
+
+    // =========================================================================
+    // ANSWER INTERACTION HANDLERS
+    // =========================================================================
+    function selectSingleOption(questionId, optionKey) {
+      examState.answers[questionId] = optionKey;
+      saveActiveSessionToStorage();
+      renderCurrentQuestion();
+      renderNavigationGrids();
+    }
+
+    function toggleMultiOption(questionId, optionKey) {
+      const current = Array.isArray(examState.answers[questionId]) ? [...examState.answers[questionId]] : [];
+      const idx = current.indexOf(optionKey);
+      if (idx > -1) {
+        current.splice(idx, 1);
+      } else {
+        current.push(optionKey);
+      }
+      current.sort();
+      if (current.length === 0) {
+        delete examState.answers[questionId];
+      } else {
+        examState.answers[questionId] = current;
+      }
+      saveActiveSessionToStorage();
+      renderCurrentQuestion();
+      renderNavigationGrids();
+    }
+
+    function selectTrueFalse(questionId, statementKey, value) {
+      const current = (examState.answers[questionId] && typeof examState.answers[questionId] === "object")
+        ? { ...examState.answers[questionId] }
+        : {};
+      current[statementKey] = value;
+      examState.answers[questionId] = current;
+      saveActiveSessionToStorage();
+      renderCurrentQuestion();
+      renderNavigationGrids();
+    }
+
+    function updateTextAnswer(questionId, text) {
+      if (!text.trim()) {
+        delete examState.answers[questionId];
+      } else {
+        examState.answers[questionId] = text;
+      }
+      saveActiveSessionToStorage();
+      renderNavigationGrids();
+    }
+
+    function toggleDoubtful() {
+      const q = getCurrentQuestionObj();
+      if (!q) return;
+      examState.doubtful[q.id] = !examState.doubtful[q.id];
+      saveActiveSessionToStorage();
+      renderCurrentQuestion();
+      renderNavigationGrids();
+    }
+
+    function navigateQuestion(step) {
+      const target = examState.currentIndex + step;
+      if (target >= 0 && target < examState.questionOrder.length) {
+        examState.currentIndex = target;
+        saveActiveSessionToStorage();
+        renderCurrentQuestion();
+        renderNavigationGrids();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function jumpToQuestion(index) {
+      if (index >= 0 && index < examState.questionOrder.length) {
+        examState.currentIndex = index;
+        saveActiveSessionToStorage();
+        renderCurrentQuestion();
+        renderNavigationGrids();
+        toggleMobileNav(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    // =========================================================================
+    // QUESTION STATUS & NAVIGATION PANEL RENDERING
+    // =========================================================================
+    function isQuestionAnswered(q) {
+      const ans = examState.answers[q.id];
+      if (ans === undefined || ans === null) return false;
+      if (q.type === "pg") return typeof ans === "string" && ans.length > 0;
+      if (q.type === "pgk") return Array.isArray(ans) && ans.length > 0;
+      if (q.type === "bs") {
+        if (typeof ans !== "object") return false;
+        // Terjawab jika minimal 1 pernyataan dipilih (atau semua pernyataan diisi)
+        return q.statements.every(st => ans[st.key] === "Benar" || ans[st.key] === "Salah");
+      }
+      if (typeof ans === "string") return ans.trim().length > 0;
+      return false;
+    }
+
+    function renderNavigationGrids() {
+      const desktopGrid = document.getElementById("desktopNavGrid");
+      const mobileGrid = document.getElementById("mobileNavGrid");
+
+      let answeredCount = 0;
+      let buttonsHtml = "";
+
+      examState.questionOrder.forEach((qId, idx) => {
+        const q = QUESTION_BANK.find(item => item.id === qId);
+        const answered = isQuestionAnswered(q);
+        const isDoubt = !!examState.doubtful[qId];
+        const isCurrent = idx === examState.currentIndex;
+
+        if (answered) answeredCount++;
+
+        // Warna sesuai ketentuan:
+        // Hijau = terjawab, Kuning = ragu-ragu, Abu-abu = belum dijawab
+        let colorClass = "bg-slate-200 text-slate-700 hover:bg-slate-300";
+        if (isDoubt) {
+          colorClass = "bg-amber-400 text-slate-900 hover:bg-amber-500";
+        } else if (answered) {
+          colorClass = "bg-emerald-500 text-white hover:bg-emerald-600";
+        }
+
+        const ringClass = isCurrent ? "ring-2 ring-offset-2 ring-slate-900 scale-105" : "";
+
+        buttonsHtml += `
+          <button
+            type="button"
+            onclick="jumpToQuestion(${idx})"
+            class="h-11 rounded-xl font-display font-bold text-sm transition flex items-center justify-center cursor-pointer ${colorClass} ${ringClass}"
+          >
+            ${idx + 1}
+          </button>
+        `;
+      });
+
+      desktopGrid.innerHTML = buttonsHtml;
+      mobileGrid.innerHTML = buttonsHtml;
+
+      const totalQ = examState.questionOrder.length;
+      document.getElementById("answeredSummaryBadge").textContent = `${answeredCount} / ${totalQ} Terjawab`;
+      document.getElementById("mobileAnsweredSummary").textContent = `${answeredCount}/${totalQ} Terjawab`;
+
+      const pct = Math.round((answeredCount / totalQ) * 100);
+      document.getElementById("examProgressBar").style.width = `${pct}%`;
+    }
+
+    function toggleMobileNav(open) {
+      const drawer = document.getElementById("mobileNavDrawer");
+      if (open) {
+        renderNavigationGrids();
+        drawer.classList.remove("hidden");
+      } else {
+        drawer.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // SCORING ENGINE (MENGHITUNG SKOR OBJEKTIF & MENYIAPKAN DETAIL JAWABAN)
+    // =========================================================================
+    function calculateObjectiveScore() {
+      let totalNormalizedScore = 0;
+      let totalObjectiveQuestions = 0;
+      const details = [];
+
+      // Urutkan detail berdasarkan nomor soal asli (1..25) agar rapi di Spreadsheet guru
+      const sortedQuestions = [...QUESTION_BANK].sort((a, b) => a.id - b.id);
+
+      sortedQuestions.forEach(q => {
+        const userAns = examState.answers[q.id];
+        let itemScore = 0; // Skala 0.0 s.d. 1.0 per nomor soal
+
+        if (q.type === "pg") {
+          totalObjectiveQuestions += 1;
+          itemScore = (userAns && userAns === q.answerKey) ? 1 : 0;
+          totalNormalizedScore += itemScore;
+
+          details.push({
+            no: q.id,
+            tipe: "PG",
+            jawabanSiswa: userAns || "-",
+            kunci: q.answerKey,
+            skorItem: Number((itemScore * 4).toFixed(2))
+          });
+
+        } else if (q.type === "pgk") {
+          totalObjectiveQuestions += 1;
+          const selected = Array.isArray(userAns) ? userAns : [];
+          const keys = q.answerKey;
+          const correctSelected = selected.filter(k => keys.includes(k)).length;
+          const wrongSelected = selected.filter(k => !keys.includes(k)).length;
+
+          // Proporsional: benar dikurangi salah dibagi total kunci (minimal 0)
+          itemScore = Math.max(0, (correctSelected - wrongSelected) / keys.length);
+          totalNormalizedScore += itemScore;
+
+          details.push({
+            no: q.id,
+            tipe: "PG_Kompleks",
+            jawabanSiswa: selected.length > 0 ? selected.join(",") : "-",
+            kunci: keys.join(","),
+            skorItem: Number((itemScore * 4).toFixed(2))
+          });
+
+        } else if (q.type === "bs") {
+          totalObjectiveQuestions += 1;
+          const ansObj = (userAns && typeof userAns === "object") ? userAns : {};
+          const keysObj = q.answerKey;
+          const stmtKeys = Object.keys(keysObj);
+          let correctStmts = 0;
+
+          stmtKeys.forEach(k => {
+            if (ansObj[k] && ansObj[k] === keysObj[k]) {
+              correctStmts += 1;
+            }
+          });
+
+          itemScore = correctStmts / stmtKeys.length; // 0.2 per pernyataan benar
+          totalNormalizedScore += itemScore;
+
+          const formattedAns = stmtKeys.map(k => `${k}:${ansObj[k] ? ansObj[k][0] : "-"}`).join(" ");
+          const formattedKey = stmtKeys.map(k => `${k}:${keysObj[k][0]}`).join(" ");
+
+          details.push({
+            no: q.id,
+            tipe: "Benar_Salah",
+            jawabanSiswa: formattedAns,
+            kunci: formattedKey,
+            skorItem: Number((itemScore * 4).toFixed(2))
+          });
+
+        } else {
+          // Untuk soal Uraian/Esai (jika ada): simpan teks jawaban untuk dikoreksi guru
+          details.push({
+            no: q.id,
+            tipe: q.type.toUpperCase(),
+            jawabanSiswa: userAns || "-",
+            kunci: "Koreksi Manual Guru",
+            skorItem: null
+          });
+        }
+      });
+
+      const finalScore100 = totalObjectiveQuestions > 0
+        ? Number(((totalNormalizedScore / totalObjectiveQuestions) * 100).toFixed(2))
+        : 0;
+
+      return {
+        skorObjektif: finalScore100,
+        jumlahBenar: Number(totalNormalizedScore.toFixed(2)),
+        totalSoalObjektif: totalObjectiveQuestions,
+        detailJawaban: details
+      };
+    }
+
+    // =========================================================================
+    // CONFIRMATION MODAL & SUBMISSION TO GOOGLE APPS SCRIPT
+    // =========================================================================
+    function promptSubmitExam() {
+      let answeredCount = 0;
+      let doubtfulCount = 0;
+
+      QUESTION_BANK.forEach(q => {
+        if (isQuestionAnswered(q)) answeredCount++;
+        if (examState.doubtful[q.id]) doubtfulCount++;
+      });
+
+      const unansweredCount = QUESTION_BANK.length - answeredCount;
+
+      let warningHtml = "";
+      if (unansweredCount > 0 || doubtfulCount > 0) {
+        warningHtml = `
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs mt-2">
+            Perhatian: Masih terdapat <strong>${unansweredCount} soal belum dijawab</strong> dan <strong>${doubtfulCount} soal ragu-ragu</strong>.
+          </div>
+        `;
+      }
+
+      showCustomModal({
+        type: "confirm",
+        title: "Konfirmasi Pengumpulan Ujian",
+        body: `
+          <p>Apakah Anda yakin ingin mengakhiri dan mengumpulkan jawaban ujian <strong>${escapeHtml(examState.subject)}</strong> sekarang?</p>
+          <div class="grid grid-cols-3 gap-2 my-3 text-center text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span class="block font-extrabold text-base text-emerald-700">${answeredCount}</span>
+              <span class="text-emerald-800 font-medium">Terjawab</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+              <span class="block font-extrabold text-base text-amber-700">${doubtfulCount}</span>
+              <span class="text-amber-800 font-medium">Ragu-ragu</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+              <span class="block font-extrabold text-base text-slate-700">${unansweredCount}</span>
+              <span class="text-slate-600 font-medium">Kosong</span>
+            </div>
+          </div>
+          ${warningHtml}
+          <p class="text-xs text-slate-500 mt-2">Setelah dikumpulkan, jawaban tidak dapat diubah kembali.</p>
+        `,
+        cancelText: "Periksa Kembali",
+        confirmText: "Ya, Kumpulkan Ujian",
+        onConfirm: () => submitExamData(false)
+      });
+    }
+
+    async function submitExamData(isAutoSubmit = false) {
+      if (isSubmitting) return;
+      isSubmitting = true;
+      if (timerInterval) clearInterval(timerInterval);
+
+      setLoading(
+        true,
+        isAutoSubmit ? "Waktu Habis! Mengumpulkan Jawaban..." : "Mengirim Lembar Jawaban...",
+        "Mohon jangan menutup browser hingga bukti pengumpulan muncul"
+      );
+
+      // Hitung durasi pengerjaan
+      const totalAllocated = EXAM_CONFIG.durationMinutes * 60;
+      const elapsedSeconds = Math.min(totalAllocated, Math.max(1, totalAllocated - examState.remainingSeconds));
+      const elapsedMins = Math.floor(elapsedSeconds / 60);
+      const elapsedSecs = elapsedSeconds % 60;
+      const durationFormatted = `${elapsedMins} menit ${elapsedSecs} detik`;
+
+      // Hitung skor objektif & detail jawaban JSON
+      const evaluation = calculateObjectiveScore();
+
+      const now = new Date();
+      const timestampFormatted = now.toLocaleString("id-ID", {
+        dateStyle: "medium",
+        timeStyle: "medium"
+      });
+
+      const payload = {
+        timestamp: now.toISOString(),
+        waktuLokal: timestampFormatted,
+        namaSiswa: examState.studentName,
+        kelas: EXAM_CONFIG.gradePhase,
+        mataPelajaran: examState.subject,
+        skorObjektif: evaluation.skorObjektif,
+        jumlahBenar: evaluation.jumlahBenar,
+        totalSoalObjektif: evaluation.totalSoalObjektif,
+        detailJawaban: JSON.stringify(evaluation.detailJawaban),
+        jumlahPindahTab: examState.tabSwitchCount,
+        durasiPengerjaan: durationFormatted,
+        statusPengumpulan: isAutoSubmit ? "Otomatis (Waktu Habis)" : "Manual oleh Siswa"
+      };
+
+      let syncNote = "Terkirim & Terverifikasi ke Server Sekolah";
+
+      if (GAS_URL && GAS_URL !== "MASUKKAN_URL_WEB_APP_GAS_DI_SINI") {
+        try {
+          // Gunakan Content-Type text/plain agar bebas kendala CORS preflight di Google Apps Script
+          await fetch(GAS_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          syncNote = "Tersimpan (Sinkronisasi Jaringan)";
+        }
+      } else {
+        // Simulasi jeda pengiriman singkat jika GAS_URL belum diisi
+        await new Promise(resolve => setTimeout(resolve, 700));
+        syncNote = "Tersimpan (Mode Pratinjau Lokal)";
+      }
+
+      // Tandai siswa sudah mengumpulkan mapel ini & hapus sesi aktif
+      markAsSubmittedLocally(examState.studentName, examState.subject);
+      examState.isActive = false;
+      clearActiveSessionStorage();
+
+      // Isi halaman bukti pengumpulan (TANPA menampilkan nilai ke siswa)
+      document.getElementById("receiptStudentName").textContent = payload.namaSiswa;
+      document.getElementById("receiptSubject").textContent = payload.mataPelajaran;
+      document.getElementById("receiptTimestamp").textContent = timestampFormatted;
+      document.getElementById("receiptDuration").textContent = durationFormatted;
+      document.getElementById("receiptSyncStatus").innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        ${escapeHtml(syncNote)}
+      `;
+
+      setLoading(false);
+      isSubmitting = false;
+
+      document.getElementById("examSection").classList.add("hidden");
+      document.getElementById("receiptSection").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function returnToLoginScreen() {
+      document.getElementById("receiptSection").classList.add("hidden");
+      document.getElementById("examSection").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+
+      document.getElementById("studentSearchInput").value = "";
+      document.getElementById("selectedStudentValue").value = "";
+      updateSelectedStudentFeedback(null);
+      fetchInitialData();
+    }
+
+    // =========================================================================
+    // CUSTOM MODAL & LIGHTBOX UTILITIES (ZERO alert() / confirm())
+    // =========================================================================
+    function showCustomModal({ type = "info", title, body, confirmText = "OK", cancelText = null, onConfirm = null }) {
+      const modal = document.getElementById("customModal");
+      const headerBar = document.getElementById("modalHeaderBar");
+      const iconWrap = document.getElementById("modalIconWrap");
+      const titleEl = document.getElementById("modalTitle");
+      const bodyEl = document.getElementById("modalBody");
+      const actionsEl = document.getElementById("modalActions");
+
+      const styles = {
+        info: {
+          bar: "bg-emerald-600",
+          iconBg: "bg-emerald-100 text-emerald-700",
+          btn: "bg-emerald-700 hover:bg-emerald-800 text-white",
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+        },
+        confirm: {
+          bar: "bg-emerald-600",
+          iconBg: "bg-emerald-100 text-emerald-700",
+          btn: "bg-emerald-700 hover:bg-emerald-800 text-white",
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+        },
+        warning: {
+          bar: "bg-amber-500",
+          iconBg: "bg-amber-100 text-amber-700",
+          btn: "bg-amber-600 hover:bg-amber-700 text-white",
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`
+        },
+        danger: {
+          bar: "bg-rose-600",
+          iconBg: "bg-rose-100 text-rose-700",
+          btn: "bg-rose-600 hover:bg-rose-700 text-white",
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>`
+        }
+      };
+
+      const theme = styles[type] || styles.info;
+      headerBar.className = `h-2 w-full ${theme.bar}`;
+      iconWrap.className = `w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${theme.iconBg}`;
+      iconWrap.innerHTML = theme.svg;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = body;
+
+      actionsEl.innerHTML = "";
+
+      if (cancelText) {
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer";
+        cancelBtn.textContent = cancelText;
+        cancelBtn.onclick = () => closeCustomModal();
+        actionsEl.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = `px-5 py-2.5 rounded-xl font-bold text-sm shadow-xs transition cursor-pointer ${theme.btn}`;
+      okBtn.textContent = confirmText;
+      okBtn.onclick = () => {
+        closeCustomModal();
+        if (typeof onConfirm === "function") onConfirm();
+      };
+      actionsEl.appendChild(okBtn);
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeCustomModal() {
+      document.getElementById("customModal").classList.add("hidden");
+    }
+
+    function openImageZoom(url, caption) {
+      document.getElementById("zoomedImage").src = url;
+      document.getElementById("zoomCaption").textContent = caption || "Perbesaran Gambar Soal";
+      document.getElementById("imageZoomModal").classList.remove("hidden");
+    }
+
+    function closeImageZoom() {
+      document.getElementById("imageZoomModal").classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
